@@ -1,21 +1,42 @@
 # 🐦 Flappy Bird
 
-A classic **Flappy Bird** clone built with vanilla JavaScript and HTML5 Canvas.
+A classic **Flappy Bird** clone built with **Phaser.js 3** - now with **real-time multiplayer**!
 
-![Game Preview](https://raw.githubusercontent.com/your-username/flappy-bird/main/preview.gif)
+## 🎮 Game Modes
 
-## 🎮 Play Now
+### Single Player
+Open `index.html` - classic Flappy Bird experience.
 
-[**Play the Game**](https://your-username.github.io/flappy-bird/) *(Deploy to GitHub Pages)*
+### 🌐 Multiplayer (NEW!)
+Real-time multiplayer with Socket.IO - compete against friends!
+
+```bash
+# Start server
+npm install
+npm run server
+
+# Open http://localhost:3000/multiplayer.html
+```
+
+---
 
 ## ✨ Features
 
-- 🎯 **Classic Gameplay** - Identical mechanics to the original Flappy Bird
-- 🖱️ **Multi-Input Support** - Mouse click, Spacebar, and touch screen
-- 💾 **High Score** - Persisted with localStorage
-- 📱 **Responsive** - Works on desktop and mobile browsers
-- 🎨 **Retro Visuals** - Vibrant colors with pixel-art style font
-- ⚡ **60 FPS** - Smooth animation with requestAnimationFrame
+### Single Player
+- 🎯 Classic Flappy Bird gameplay
+- 🖱️ Multi-input: Mouse, Spacebar, Touch
+- 💾 High score with localStorage
+- 📱 Responsive design
+
+### Multiplayer
+- 🌐 **Real-time online play** - Up to 8 players per room
+- 🏠 **Room system** - Create/join with 6-character codes
+- 🏆 **Live leaderboard** - See scores in real-time
+- 🎮 **Last Bird Standing** - Winner is the last alive
+- ⚡ **60 FPS sync** - Smooth gameplay
+- 🔒 **Server authoritative** - Anti-cheat physics
+
+---
 
 ## 🕹️ Controls
 
@@ -26,111 +47,121 @@ A classic **Flappy Bird** clone built with vanilla JavaScript and HTML5 Canvas.
 | ⌨️ Arrow Up | Jump |
 | 📱 Touch/Tap | Jump |
 
+---
+
 ## 🚀 Quick Start
 
-### Option 1: Open Directly
+### Single Player
 Simply open `index.html` in your browser.
 
-### Option 2: Local Server
+### Multiplayer
 ```bash
-# Using Python
-python3 -m http.server 8080
+# Install dependencies
+npm install
 
-# Using Node.js
-npx serve .
+# Start server
+npm run server
 
-# Then open http://localhost:8080
+# Open in browser
+http://localhost:3000/multiplayer.html
 ```
+
+**How to play multiplayer:**
+1. Player 1: Click **PLAY ONLINE** → **CREATE ROOM** → Share room code
+2. Player 2+: Enter room code → **JOIN ROOM**
+3. All players click **READY**
+4. Game starts after 3-2-1 countdown!
+
+---
 
 ## 📁 Project Structure
 
 ```
 flappy-bird/
-├── index.html    # HTML structure & canvas
-├── style.css     # Styling & responsive design
-└── script.js     # Game logic (~700 lines)
+├── index.html          # Single player entry
+├── multiplayer.html    # Multiplayer entry
+├── package.json        # Server dependencies
+│
+├── src/                # Single player (Phaser scenes)
+│   ├── main.js
+│   └── scenes/
+│
+├── server/             # Multiplayer server
+│   ├── index.js        # Express + Socket.IO
+│   ├── GameState.js    # Physics & collision
+│   └── Room.js         # Room management
+│
+└── client/             # Multiplayer client
+    ├── NetworkManager.js
+    └── scenes/
+        ├── MultiplayerMenuScene.js
+        ├── LobbyScene.js
+        ├── MultiplayerGameScene.js
+        └── MultiplayerGameOverScene.js
 ```
 
+---
+
 ## 🔧 Technical Details
+
+### Multiplayer Architecture
+
+```
+┌─────────────┐     Socket.IO      ┌─────────────┐
+│   Client    │◄──────────────────►│   Server    │
+│  (Phaser)   │    60 FPS sync     │  (Node.js)  │
+├─────────────┤                    ├─────────────┤
+│ Input       │───── flap ────────►│ Physics     │
+│ Rendering   │◄──── state ────────│ Collision   │
+│ Interpolate │                    │ Scoring     │
+└─────────────┘                    └─────────────┘
+```
+
+### Technologies
+- **Frontend**: Phaser.js 3, HTML5 Canvas
+- **Backend**: Node.js, Express, Socket.IO
+- **Protocol**: WebSocket (real-time bidirectional)
 
 ### Game Constants
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| Gravity | 0.5 | Downward acceleration per frame |
-| Jump Velocity | -9 | Upward velocity when jumping |
-| Pipe Gap | 160px | Vertical space between pipes |
-| Pipe Speed | 3px/frame | Horizontal movement speed |
+| Gravity | 1200 | Downward acceleration |
+| Jump Velocity | -400 | Upward velocity |
+| Pipe Gap | 150px | Space between pipes |
+| Pipe Speed | 200px/s | Horizontal movement |
+| Tick Rate | 60 FPS | Server update rate |
 
-### Architecture
-
-```
-┌─────────────────────────────────────────────┐
-│                 Game Loop                   │
-│  ┌─────────────┐      ┌─────────────┐      │
-│  │   update()  │ ───► │   draw()    │      │
-│  └─────────────┘      └─────────────┘      │
-└─────────────────────────────────────────────┘
-         │                    │
-         ▼                    ▼
-┌─────────────────┐  ┌─────────────────┐
-│  Physics        │  │  Renderer       │
-│  - Gravity      │  │  - Background   │
-│  - Velocity     │  │  - Bird         │
-│  - Collision    │  │  - Pipes        │
-└─────────────────┘  └─────────────────┘
-```
-
-### Game States
-
-```
-START ──(click)──► PLAYING ──(collision)──► GAME_OVER
-  ▲                                              │
-  └──────────────────(click)─────────────────────┘
-```
+---
 
 ## 🎨 Customization
 
-### Adjust Difficulty
-
-Edit constants in `script.js`:
+Edit `server/GameState.js` for multiplayer or `src/main.js` for single player:
 
 ```javascript
-const GRAVITY = 0.5;           // Higher = harder
-const JUMP_VELOCITY = -9;      // Lower = higher jumps
-const PIPE_GAP = 160;          // Smaller = harder
-const PIPE_SPEED = 3;          // Higher = harder
-const PIPE_SPAWN_INTERVAL = 90; // Lower = more pipes
-```
-
-### Change Colors
-
-Modify the `COLORS` object in `script.js`:
-
-```javascript
-const COLORS = {
-    bird: '#F7DC6F',
-    pipeBody: '#27AE60',
-    // ... more colors
+const GAME_CONFIG = {
+    GRAVITY: 1200,
+    JUMP_VELOCITY: -400,
+    PIPE_GAP: 150,
+    PIPE_SPEED: 200,
+    PIPE_SPAWN_INTERVAL: 1500
 };
 ```
 
-## 📦 Deploy to GitHub Pages
+---
 
-1. Push to GitHub:
-   ```bash
-   git push origin main
-   ```
+## 📦 Deployment
 
-2. Go to repository **Settings** → **Pages**
+### Single Player (GitHub Pages)
+Push to GitHub → Settings → Pages → Deploy from `main`
 
-3. Select **Source**: `Deploy from a branch`
+### Multiplayer (Server Required)
+Deploy to Heroku, Railway, or any Node.js host:
+```bash
+npm run server
+```
 
-4. Select **Branch**: `main` → `/ (root)`
-
-5. Click **Save**
-
-Your game will be live at `https://your-username.github.io/flappy-bird/`
+---
 
 ## 📝 License
 
@@ -139,7 +170,7 @@ MIT License - feel free to use, modify, and distribute.
 ## 🙏 Credits
 
 - Original game concept by [Dong Nguyen](https://twitter.com/dongatory)
-- Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38
+- Built with [Phaser.js 3](https://phaser.io/)
 
 ---
 
